@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Cheyyi ra Babu</string>
+    <string name="title_activity_main">Cheyyi ra Babu</string>
+    <string name="package_name">com.cheyyirababu.app</string>
+    <string name="custom_url_scheme">com.cheyyirababu.app</string>
+</resources>

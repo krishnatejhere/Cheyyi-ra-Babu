@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
+import { Capacitor } from '@capacitor/core';
 import type { Session } from '@supabase/supabase-js';
 import { AuthLanding } from './components/AuthLanding';
 import { BrandMark } from './components/BrandMark';
@@ -32,9 +35,28 @@ export function App() {
       setAuthReady(true);
     });
 
+    const urlListenerPromise = Capacitor.isNativePlatform()
+      ? CapacitorApp.addListener('appUrlOpen', async ({ url }) => {
+          if (!url.startsWith('com.cheyyirababu.app://auth/callback')) return;
+          try {
+            const code = new URL(url).searchParams.get('code');
+            if (code) {
+              await supabase.auth.exchangeCodeForSession(code);
+            }
+          } finally {
+            try {
+              await Browser.close();
+            } catch {
+              // Ignore if Custom Tab is already closed
+            }
+          }
+        })
+      : null;
+
     return () => {
       mounted = false;
       subscription.unsubscribe();
+      void urlListenerPromise?.then((listener) => listener.remove());
     };
   }, []);
 

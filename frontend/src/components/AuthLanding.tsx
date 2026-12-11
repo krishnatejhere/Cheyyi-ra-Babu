@@ -10,6 +10,8 @@ import {
   Smartphone,
   Zap,
 } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
+import { Browser } from '@capacitor/browser';
 import { supabase } from '../lib/supabase';
 import { BrandMark } from './BrandMark';
 
@@ -153,6 +155,25 @@ export function AuthLanding() {
     setOauthLoading(true);
 
     try {
+      if (Capacitor.isNativePlatform()) {
+        const { data, error } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: 'com.cheyyirababu.app://auth/callback',
+            skipBrowserRedirect: true,
+          },
+        });
+        if (error) {
+          setErrorMessage(error.message);
+        } else if (data?.url) {
+          await Browser.open({ url: data.url });
+        } else {
+          setErrorMessage('Failed to obtain Google OAuth URL.');
+        }
+        setOauthLoading(false);
+        return;
+      }
+
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
